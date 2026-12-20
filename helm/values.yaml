@@ -1,0 +1,121 @@
+# ─── App image ───────────────────────────────────────────────────────────────
+image:
+  repository: ghcr.io/holobion/krynon
+  pullPolicy: IfNotPresent
+  # Overridden by CI with the exact SHA/version tag
+  tag: "latest"
+
+# Pull secret for ghcr.io (must be created in the target namespace beforehand)
+imagePullSecrets:
+  - name: ghcr-secret
+
+# ─── Deployment ───────────────────────────────────────────────────────────────
+replicaCount: 1
+
+nameOverride: ""
+fullnameOverride: ""
+
+# ─── Service ──────────────────────────────────────────────────────────────────
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# ─── Ingress ──────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  className: "traefik"
+  annotations: {}
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: krynon.home.vivelis.eu
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: krynon.vivelis.eu
+      paths:
+        - path: /
+          pathType: Prefix
+  #  - secretName: krynon-tls
+  #    hosts:
+  #      - krynon.example.com
+
+# ─── App environment variables ────────────────────────────────────────────────
+env:
+  PORT: "8080"
+  IP: "0.0.0.0"
+
+# DATABASE_URL and other secrets are injected from a Kubernetes Secret.
+# Set existingSecret to the name of the secret, or leave empty to create one
+# from the 'secrets' block below (not recommended for production).
+existingSecret: ""   # e.g. "krynon-secrets"
+
+# Used only when existingSecret is "":
+secrets:
+  DATABASE_URL: "postgres://krynon:change_me@krynon-postgresql:5432/krynon_db"
+
+# ─── PostgreSQL (Bitnami sub-chart) ──────────────────────────────────────────
+postgresql:
+  enabled: true
+  auth:
+    username: krynon
+    password: change_me          # override in production with --set or a sealed secret
+    database: krynon_db
+  primary:
+    persistence:
+      enabled: true
+      size: 5Gi
+
+# ─── Resources ────────────────────────────────────────────────────────────────
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# ─── Probes ───────────────────────────────────────────────────────────────────
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 20
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+# ─── Pod settings ─────────────────────────────────────────────────────────────
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+serviceAccount:
+  create: false
+  name: ""
+  annotations: {}
+
+# ─── NetworkPolicy ────────────────────────────────────────────────────────────
+# Restricts ingress to port 8080 and egress to PostgreSQL + DNS only.
+# Requires a CNI plugin that supports NetworkPolicy (Calico, Cilium, etc.).
+networkPolicy:
+  enabled: false
+  # Allow ingress from specific namespaces/pods (e.g. the Traefik ingress controller).
+  # Empty means all pods in the same namespace can reach krynon.
+  ingressFrom: []
+  # - namespaceSelector:
+  #     matchLabels:
+  #       kubernetes.io/metadata.name: kube-system
+  # Extra egress rules (e.g. to allow calls to an external API).
+  extraEgressRules: []
+  # - ports:
+  #     - port: 443
+  #       protocol: TCP

@@ -82,6 +82,8 @@ The application will be served at `http://localhost:8080`.
 
 #### 3. Production Deployment
 
+> The full deployment guide, covering Docker Compose and Kubernetes with Helm, is in [`docs/deployment.md`](docs/deployment.md).
+
 For production deployments, the application is packaged using a multi-stage Docker build (`Dockerfile`) that compiles a highly-optimized release version of the Rust Axum server and compiles client assets to WASM.
 
 To deploy the production stack:
@@ -148,6 +150,16 @@ git push --no-verify
 4. The push goes through with the new commit included.
 5. The `Docker` workflow runs, reads the new version from `Cargo.toml`, and publishes the image to GHCR.
 
+## Documentation
+
+| Document | Content |
+| -------- | ------- |
+| [`docs/deployment.md`](docs/deployment.md) | Deploying Krynon with Docker Compose or with the Helm chart. |
+| [`helm/README.md`](helm/README.md) | The Helm chart: resources, values and useful commands. |
+| [`development_plan.md`](development_plan.md) | Database and feature evolution roadmap. |
+| [`AGENTS.md`](AGENTS.md) | Dioxus 0.7 reference for AI assistants. |
+| [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md) | Architecture, tech stack and styling rules for AI assistants. |
+
 ## Project Structure
 
 - `src/`: Contains the main application code.
@@ -158,6 +170,9 @@ git push --no-verify
   - `views/`: Application views/pages.
 - `migrations/`: SQL migration files for the database schema.
 - `docker-compose.yml`: Docker Compose configuration for the PostgreSQL database.
+- `docker-compose.dev.yaml`: Docker Compose configuration for containerized development.
+- `helm/`: Helm chart for Kubernetes deployments.
+- `docs/`: Project documentation and assets.
 - `Dockerfile`: Multi-stage production build (release server + WASM assets).
 - `.env.example`: Example environment variables for database configuration.
 - `.github/workflows/`: GitHub Actions CI/CD workflows.

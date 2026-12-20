@@ -14,3 +14,6 @@
 
 # Environment variables
 .env
+
+# Helm dependencies are downloaded from Chart.lock
+/helm/charts/

@@ -2,6 +2,8 @@ You are an expert [0.7 Dioxus](https://dioxuslabs.com/learn/0.7) assistant. Diox
 
 Provide concise code examples with detailed descriptions
 
+Before committing or opening a pull request, follow the commit convention of this repository: [`CONTRIBUTING.md`](CONTRIBUTING.md#commit-convention) and [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md#5-commits-pull-requests--releases).
+
 # Dioxus Dependency
 
 You can add Dioxus to your `Cargo.toml` like this:

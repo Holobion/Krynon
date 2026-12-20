@@ -110,50 +110,26 @@ To deploy the production stack:
 
 ## Continuous Integration & Deployment
 
-Every push to `main` triggers the [`Docker` workflow](.github/workflows/docker.yml), which builds the production image from `Dockerfile` and publishes it to the **GitHub Container Registry**:
+Every pull request is built and tested by the [`Rust`](.github/workflows/rust.yml) and [`Docker`](.github/workflows/docker.yml) workflows. Releases are automated with [release-please](https://github.com/googleapis/release-please): pull requests merged into `main` with a [Conventional Commits](https://www.conventionalcommits.org/) title feed a **Release PR**, and merging it tags the release and publishes the production image to the **GitHub Container Registry**:
 
 ```txt
 ghcr.io/holobion/krynon
 ```
 
-The image is published under several tags, derived from `Cargo.toml`'s `version` field (the single source of truth):
-
 | Tag              | When                                                     |
 | ---------------- | -------------------------------------------------------- |
-| `latest`         | On every push to `main`                                  |
-| `0.1.0`          | Matches the `version` field in `Cargo.toml`              |
+| `0.1.5`          | Version of the release, the same as `version` in `Cargo.toml` |
+| `latest`         | Every image published from `main`                        |
 | `sha-<short>`    | Always, for traceability                                 |
 
-To release a new version, **just bump `version` in `Cargo.toml` and push to `main`** — no git tags required. The image will be rebuilt and republished automatically under the new version tag (and `latest`).
-
-### Local Git Hook: Auto-Bump on Push
-
-A [pre-push hook](.githooks/pre-push) is included to keep the version in `Cargo.toml` in sync with your work. When you push to `main` and `Cargo.toml` is part of the pushed commits, the hook automatically bumps the **patch** version (e.g. `0.1.0` → `0.1.1`) and appends a `chore(release): bump version to X.Y.Z` commit before the push goes through. Both `Cargo.toml` and the corresponding entry in `Cargo.lock` are updated in the same commit, so the lock file never drifts from the manifest.
-
-**Install once per clone:**
-
-```bash
-git config core.hooksPath .githooks
-```
-
-**Skip for a single push:**
-
-```bash
-git push --no-verify
-```
-
-**How it works end-to-end:**
-
-1. You commit changes to a feature branch and merge to `main`.
-2. You run `git push origin main`.
-3. The pre-push hook detects `Cargo.toml` in the diff, bumps the patch version in both `Cargo.toml` and `Cargo.lock`, and commits the change.
-4. The push goes through with the new commit included.
-5. The `Docker` workflow runs, reads the new version from `Cargo.toml`, and publishes the image to GHCR.
+To release, merge the Release PR. The version in `Cargo.toml` is never edited by hand. The commit rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md) and the workflows are described in [`docs/ci.md`](docs/ci.md).
 
 ## Documentation
 
 | Document | Content |
 | -------- | ------- |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute: workflow, commit convention and release process. |
+| [`docs/ci.md`](docs/ci.md) | CI workflows, release flow and release-please configuration. |
 | [`docs/deployment.md`](docs/deployment.md) | Deploying Krynon with Docker Compose or with the Helm chart. |
 | [`helm/README.md`](helm/README.md) | The Helm chart: resources, values and useful commands. |
 | [`development_plan.md`](development_plan.md) | Database and feature evolution roadmap. |
@@ -176,7 +152,7 @@ git push --no-verify
 - `Dockerfile`: Multi-stage production build (release server + WASM assets).
 - `.env.example`: Example environment variables for database configuration.
 - `.github/workflows/`: GitHub Actions CI/CD workflows.
-- `.githooks/`: Tracked git hooks (see [Continuous Integration & Deployment](#continuous-integration--deployment)).
+- `release-please-config.json` and `.release-please-manifest.json`: Release automation (see [Continuous Integration & Deployment](#continuous-integration--deployment)).
 
 ## Resources & Links
 

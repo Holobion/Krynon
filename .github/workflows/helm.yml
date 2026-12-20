@@ -1,0 +1,53 @@
+name: Helm
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "helm/**"
+      - ".github/workflows/helm.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "helm/**"
+      - ".github/workflows/helm.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      CHART_PATH: ./helm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download chart dependencies
+        run: helm dependency build "$CHART_PATH"
+
+      - name: Lint the chart
+        run: helm lint "$CHART_PATH" --strict
+
+      - name: Render the chart with default values
+        run: helm template krynon "$CHART_PATH" --namespace krynon > /dev/null
+
+      - name: Render the chart with the optional security features enabled
+        run: |
+          helm template krynon "$CHART_PATH" --namespace krynon \
+            --set networkPolicy.enabled=true \
+            --set serviceAccount.create=true > /dev/null
+
+      - name: Render the chart with an external PostgreSQL server
+        run: |
+          helm template krynon "$CHART_PATH" --namespace krynon \
+            --set postgresql.enabled=false \
+            --set existingSecret=krynon-secrets > /dev/null

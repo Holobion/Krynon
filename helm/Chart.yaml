@@ -3,7 +3,7 @@ name: krynon
 description: Krynon – a Dioxus fullstack comparison platform
 type: application
 version: 0.1.0
-appVersion: "0.1.4"
+appVersion: 0.2.0
 keywords:
   - rust
   - dioxus
@@ -12,9 +12,8 @@ home: https://github.com/Holobion/Krynon
 maintainers:
   - name: Holobion
     url: https://github.com/Holobion
-
 dependencies:
   - name: postgresql
-    version: "18.x.x"
-    repository: "https://charts.bitnami.com/bitnami"
+    version: 18.x.x
+    repository: https://charts.bitnami.com/bitnami
     condition: postgresql.enabled

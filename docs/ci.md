@@ -73,6 +73,12 @@ An image is therefore published only for a release. Merging a documentation or c
 
 Two files at the root configure release-please: `release-please-config.json` (how versions are computed) and `.release-please-manifest.json` (the last released version). While the project is below `1.0.0`, a breaking change raises the minor version and any other releasable change raises the patch version.
 
+### Checks on the Release PR
+
+The Release PR is opened and updated by a bot that uses the default `GITHUB_TOKEN`. GitHub creates the runs of its checks but does not start them: a maintainer has to click **Approve workflows to run** on the pull request page, and again after each update of the Release PR.
+
+If a check is required on `main`, the Release PR cannot be merged until a maintainer has started it and it has passed. To let the checks start by themselves, give release-please a personal access token through the `token` input of the action in `release.yml`.
+
 ## What a release produces
 
 | Result | Where |
@@ -87,7 +93,7 @@ Two files at the root configure release-please: `release-please-config.json` (ho
 1. In **Settings, Actions, General**, under *Workflow permissions*, enable **Allow GitHub Actions to create and approve pull requests**. Without it `release.yml` cannot open the Release PR. The repository belongs to the `Holobion` organization: when the checkbox is greyed out, an organization owner must first enable the same option in the organization's **Settings, Actions, General**.
 2. In **Settings, General, Pull Requests**, keep *Allow squash merging* and set its default commit message to **Pull request title**. The title is then the message release-please reads.
 
-Optional: to make a failing check block the merge, add a branch protection rule on `main` that requires the `Validate PR title` check. The Release PR is created with the default `GITHUB_TOKEN`, so no workflow runs on it and a required check would stay pending forever. If you want required checks, give release-please a personal access token through the `token` input of the action in `release.yml` first.
+Optional: to make a failing check block the merge, add a branch protection rule on `main` that requires the `Validate PR title` check. Read [Checks on the Release PR](#checks-on-the-release-pr) first, because the rule applies to that pull request too.
 
 ## When something goes wrong
 

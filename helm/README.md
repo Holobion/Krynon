@@ -8,7 +8,6 @@ Helm chart that deploys Krynon on Kubernetes. The step-by-step installation guid
 | -------- | --------- |
 | Deployment, Service | Always |
 | Ingress | `ingress.enabled` (default `true`) |
-| Secret `<release>-secrets` | `existingSecret` is empty |
 | ServiceAccount | `serviceAccount.create` |
 | NetworkPolicy | `networkPolicy.enabled` |
 | PostgreSQL (StatefulSet, Services, PVC) | `postgresql.enabled` (default `true`), from the Bitnami sub-chart |
@@ -23,11 +22,11 @@ Helm chart that deploys Krynon on Kubernetes. The step-by-step installation guid
 | `replicaCount` | `1` | Number of application pods. |
 | `ingress.className` | `traefik` | Ingress class. |
 | `ingress.hosts` | two example hosts | Hostnames served by the Ingress. |
-| `existingSecret` | `""` | Name of a Secret holding `DATABASE_URL`. Recommended. |
-| `secrets` | placeholder `DATABASE_URL` | Used only when `existingSecret` is empty. Placeholders are not safe. |
 | `postgresql.enabled` | `true` | Deploy the bundled PostgreSQL. Set to `false` to use an external server. |
-| `postgresql.auth.existingSecret` | unset | Secret with keys `postgres-password` and `password`. |
+| `postgresql.auth.existingSecret` | unset | Secret with keys `postgres-password` and `password`, also read by the application. Recommended: the default password is a placeholder. |
 | `postgresql.primary.persistence.size` | `5Gi` | Size of the database volume. |
+| `externalDatabase.host`, `.port`, `.user`, `.database` | empty host, `5432`, `krynon`, `krynon_db` | External server, used when `postgresql.enabled` is `false`. |
+| `externalDatabase.existingSecret` | `""` | Secret holding the password of the external server, under the key `externalDatabase.existingSecretPasswordKey` (`password`). |
 | `networkPolicy.enabled` | `false` | Restrict pod traffic to ingress on the application port and egress to DNS and PostgreSQL. |
 | `serviceAccount.create` | `false` | Create a dedicated ServiceAccount without a mounted API token. |
 | `securityContext`, `podSecurityContext` | `{}` | Container and pod security settings. |
@@ -36,8 +35,7 @@ Every value is documented in [`values.yaml`](values.yaml).
 
 ## What the chart expects but does not create
 
-- A Secret with `DATABASE_URL` (the `existingSecret`) when you do not use the placeholder `secrets` block.
-- A Secret for the PostgreSQL passwords when you set `postgresql.auth.existingSecret`.
+- The Secret named in `postgresql.auth.existingSecret`, or in `externalDatabase.existingSecret` for an external server.
 - An ingress controller matching `ingress.className`.
 
 ## Useful commands

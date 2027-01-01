@@ -140,6 +140,7 @@ To release, merge the Release PR. The version in `Cargo.toml` is never edited by
 
 - `src/`: Contains the main application code.
   - `db.rs`: Database connection and interaction logic.
+  - `database_settings.rs`: PostgreSQL connection settings, read from the `POSTGRES_*` environment variables.
   - `model.rs`: Data models.
   - `main.rs`: Application entry point.
   - `components/`: Dioxus UI components.

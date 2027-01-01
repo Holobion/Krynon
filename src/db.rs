@@ -3,6 +3,8 @@ pub mod server {
     use sqlx::PgPool;
     use tokio::sync::OnceCell;
 
+    use crate::database_settings::DatabaseSettings;
+
     static DB_POOL: OnceCell<PgPool> = OnceCell::const_new();
 
     /// Retrieves a reference to the global database connection pool,
@@ -13,13 +15,13 @@ pub mod server {
                 // Load the .env file if it exists
                 dotenvy::dotenv().ok();
 
-                let database_url = std::env::var("DATABASE_URL")
-                    .expect("DATABASE_URL environment variable must be set");
+                let settings = DatabaseSettings::from_env()
+                    .unwrap_or_else(|error| panic!("Invalid database configuration: {error}"));
 
                 // Connect to PostgreSQL and build connection pool
                 let pool = sqlx::postgres::PgPoolOptions::new()
                     .max_connections(5)
-                    .connect(&database_url)
+                    .connect_with(settings.connect_options())
                     .await
                     .expect("Failed to connect to PostgreSQL");
 

@@ -11,9 +11,15 @@ Krynon ships as a single container image plus a PostgreSQL database. This guide 
 | ---- | ------- |
 | Container image | `ghcr.io/holobion/krynon` (public). Tags: `latest`, the `Cargo.toml` version (for example `0.1.4`) and `sha-<short>`. |
 | PostgreSQL | Any reachable PostgreSQL server. Compose and the Helm chart both start one for you. |
-| `DATABASE_URL` | Required. Format: `postgres://<user>:<password>@<host>:5432/<database>`. |
+| `POSTGRES_HOST` | Required. Host name of the PostgreSQL server. |
+| `POSTGRES_PORT` | Optional. Port of the PostgreSQL server. Defaults to `5432`. |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Required. Credentials and database name. The password can contain any character. |
 | `PORT` | Optional. Listening port inside the container. Defaults to `8080`. |
 | `IP` | Optional. Listening address inside the container. Defaults to `0.0.0.0`. |
+
+Compose and the Helm chart set the `POSTGRES_*` variables of the application for you.
+
+> **Upgrading from `0.1.4` or earlier:** the application no longer reads `DATABASE_URL`. Set the `POSTGRES_*` variables instead. With the Helm chart, remove `existingSecret` and `secrets` from your values file: they are no longer used, and the Secret that held `DATABASE_URL` can be deleted once the new version runs.
 
 Database migrations run automatically when the application starts. Never edit a migration file that has already been applied: the application refuses to start with a `VersionMismatch` error because the stored checksum no longer matches.
 
@@ -91,22 +97,15 @@ helm dependency build ./helm
 
 This reads `helm/Chart.lock` and downloads the exact sub-chart version it pins into `helm/charts/`.
 
-### 2. Create the namespace and the Secrets
+### 2. Create the namespace and the Secret
 
-Create the Secrets before installing so that no password ends up in a values file, a shell history or Git.
+Create the Secret before installing so that no password ends up in a values file, a shell history or Git.
 
 ```bash
 kubectl create namespace krynon
 ```
 
-Application secret, read by the Deployment as environment variables. The host `krynon-postgresql` is `<release name>-postgresql`, so adapt it if you use another release name:
-
-```bash
-kubectl create secret generic krynon-secrets -n krynon \
-  --from-literal=DATABASE_URL='postgres://krynon:<password>@krynon-postgresql:5432/krynon_db'
-```
-
-PostgreSQL secret, read by the sub-chart. `password` is the password of the `krynon` user and must match the one in `DATABASE_URL`:
+One Secret is enough: PostgreSQL and the application both read it. `postgres-password` is the password of the PostgreSQL administrator, `password` is the one of the `krynon` user:
 
 ```bash
 kubectl create secret generic krynon-postgresql -n krynon \
@@ -133,8 +132,6 @@ ingress:
         - path: /
           pathType: Prefix
 
-existingSecret: "krynon-secrets"
-
 postgresql:
   auth:
     existingSecret: "krynon-postgresql"
@@ -159,22 +156,35 @@ kubectl get pods,ingress -n krynon
 
 The application pod becomes `Ready` once it has connected to PostgreSQL and applied the migrations.
 
-### Trying it out without Secrets
+### Trying it out without a Secret
 
-For a quick test only, let the chart create the application Secret itself. Passwords then appear in your shell history, so do not use this for a real deployment:
+For a quick test only, let the chart create the Secret itself. The password then appears in your shell history, so do not use this for a real deployment:
 
 ```bash
 helm upgrade --install krynon ./helm -n krynon --create-namespace \
-  --set postgresql.auth.password=changeme \
-  --set secrets.DATABASE_URL=postgres://krynon:changeme@krynon-postgresql:5432/krynon_db
+  --set postgresql.auth.password=changeme
 ```
 
 ### Using an existing PostgreSQL server
 
-Disable the bundled database and put the connection string of your server in the application Secret:
+Create a Secret with the password of your database user:
 
 ```bash
-helm upgrade --install krynon ./helm -n krynon -f values-prod.yaml --set postgresql.enabled=false
+kubectl create secret generic krynon-database -n krynon --from-literal=password='<password>'
+```
+
+Then disable the bundled database and describe your server in the values file:
+
+```yaml
+postgresql:
+  enabled: false
+
+externalDatabase:
+  host: db.example.com
+  port: 5432
+  user: krynon
+  database: krynon_db
+  existingSecret: krynon-database
 ```
 
 ### Upgrading and uninstalling
@@ -195,8 +205,9 @@ The chart is a plain Helm chart, so Argo CD can deploy it directly with `path: h
 
 | Symptom | Likely cause |
 | ------- | ------------ |
-| Pod in `CreateContainerConfigError` | The Secret named in `existingSecret` does not exist in the namespace. |
-| Pod restarts with a connection error | Wrong host, user or password in `DATABASE_URL`, or PostgreSQL is not ready yet. |
+| Pod in `CreateContainerConfigError` | The Secret named in `postgresql.auth.existingSecret` or `externalDatabase.existingSecret` does not exist in the namespace, or lacks the `password` key. |
+| Pages fail and the logs show `Invalid database configuration` | A `POSTGRES_*` variable is missing or not valid. The message names it. |
+| Pod restarts with a connection error | Wrong host, user or password, or PostgreSQL is not ready yet. |
 | Pod restarts with `VersionMismatch` | A migration file that was already applied has been modified. |
 | `helm dependency build` fails | The PostgreSQL sub-chart cannot be downloaded. Check your network access to `charts.bitnami.com` and `registry-1.docker.io`. |
 | `pending` Ingress address | No ingress controller matches `ingress.className`. |

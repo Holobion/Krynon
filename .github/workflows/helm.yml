@@ -31,6 +31,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Add the chart repository of the PostgreSQL sub-chart
+        run: helm repo add bitnami https://charts.bitnami.com/bitnami
+
       - name: Download chart dependencies
         run: helm dependency build "$CHART_PATH"
 

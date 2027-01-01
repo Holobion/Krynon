@@ -14,6 +14,8 @@ This page goes through the five workflow files, explains why each one exists and
 | [`docker.yml`](../.github/workflows/docker.yml) | How is the Docker image built and published? | On pull requests except the Release PR, on releases, or by hand |
 | [`release.yml`](../.github/workflows/release.yml) | When and how do we cut a new version? | Each time a pull request is merged into `main` |
 
+When you push again to a pull request, the `rust.yml`, `helm.yml` and `docker.yml` runs of the previous push are cancelled. Runs on `main` and release builds are never cancelled.
+
 ## `rust.yml`: check the code
 
 **Why:** catch a broken build or a failing test before it reaches `main`. The run on `main` checks that pull requests merged separately also work together.

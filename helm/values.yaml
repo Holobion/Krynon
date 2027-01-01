@@ -45,16 +45,8 @@ env:
   PORT: "8080"
   IP: "0.0.0.0"
 
-# DATABASE_URL and other secrets are injected from a Kubernetes Secret.
-# Set existingSecret to the name of the secret, or leave empty to create one
-# from the 'secrets' block below (not recommended for production).
-existingSecret: ""   # e.g. "krynon-secrets"
-
-# Used only when existingSecret is "":
-secrets:
-  DATABASE_URL: "postgres://krynon:change_me@krynon-postgresql:5432/krynon_db"
-
 # ─── PostgreSQL (Bitnami sub-chart) ──────────────────────────────────────────
+# The application reads its POSTGRES_* variables from these settings.
 postgresql:
   enabled: true
   auth:
@@ -65,6 +57,17 @@ postgresql:
     persistence:
       enabled: true
       size: 5Gi
+
+# ─── External PostgreSQL server ───────────────────────────────────────────────
+# Used only when postgresql.enabled is false.
+externalDatabase:
+  host: ""
+  port: 5432
+  user: krynon
+  database: krynon_db
+  # Name of an existing Secret holding the password, and the key to read in it.
+  existingSecret: ""
+  existingSecretPasswordKey: password
 
 # ─── Resources ────────────────────────────────────────────────────────────────
 resources:

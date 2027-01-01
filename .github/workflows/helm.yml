@@ -53,4 +53,5 @@ jobs:
         run: |
           helm template krynon "$CHART_PATH" --namespace krynon \
             --set postgresql.enabled=false \
-            --set existingSecret=krynon-secrets > /dev/null
+            --set externalDatabase.host=db.example.com \
+            --set externalDatabase.existingSecret=database-password > /dev/null

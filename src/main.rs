@@ -5,6 +5,9 @@ use views::{About, CategoryPage, Compare, Home, Navbar, WorkspacePage};
 
 /// Define a components module that contains all shared components for our app.
 mod components;
+/// Reads the PostgreSQL connection settings from the environment.
+#[cfg(feature = "server")]
+mod database_settings;
 /// Database module for server-side persistence.
 mod db;
 /// Internationalization translation module.

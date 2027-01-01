@@ -39,7 +39,11 @@ This page goes through the five workflow files, explains why each one exists and
 
 **Why:** the Docker image is what actually runs in Docker Compose or Kubernetes, so it has to be built the same way every time.
 
-**Job `build-and-push`:** builds the image from the `Dockerfile`, then publishes it to the GitHub Container Registry unless the run comes from a pull request. It is never started by a push: it runs
+**Job `build`:** builds the image from the `Dockerfile` and saves it to a file. It has no right to publish anything.
+
+**Job `publish`:** takes that exact file and pushes it to the GitHub Container Registry. It is skipped on pull requests, and it is the only job allowed to write to the registry.
+
+The workflow is never started by a push: it runs
 
 - on **pull requests**, to prove the image still builds, without publishing it;
 - when **`release.yml`** calls it after a release;

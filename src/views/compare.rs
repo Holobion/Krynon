@@ -33,7 +33,7 @@ pub fn Compare() -> Element {
 
     rsx! {
         div {
-            class: "max-w-6xl mx-auto px-6 py-8",
+            class: "max-w-6xl mx-auto px-4 sm:px-6 py-8",
 
             // Page Header
             div {
@@ -575,14 +575,14 @@ fn CreateProductModal(
 
     rsx! {
         div {
-            class: "fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto",
+            class: "fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto",
             onclick: close_modal,
             div {
-                class: "relative w-full max-w-5xl mt-8 mb-12 bg-kr-cytoplasm border border-kr-text-nucleus shadow-2xl",
+                class: "relative w-full min-w-0 max-w-5xl sm:mt-8 mb-12 bg-kr-cytoplasm border border-kr-text-nucleus shadow-2xl",
                 onclick: move |e| e.stop_propagation(),
 
                 div {
-                    class: "flex items-center justify-between gap-4 border-b border-kr-text-nucleus/10 px-6 py-4 bg-kr-text-nucleus/5",
+                    class: "flex items-center justify-between gap-4 border-b border-kr-text-nucleus/10 px-4 sm:px-6 py-4 bg-kr-text-nucleus/5",
                     div {
                         h3 { class: "text-base font-bold text-kr-text-nucleus font-display uppercase tracking-wide", "{lang().t(\"Add Product\")}" }
                         p { class: "text-xs text-kr-text-matrix font-serif italic", "{lang().t(\"Select categories and product type, or create them if needed.\")}" }
@@ -595,7 +595,7 @@ fn CreateProductModal(
                 }
 
                 div {
-                    class: "grid grid-cols-1 lg:grid-cols-2 gap-6 p-6",
+                    class: "grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6",
 
                     div {
                         class: "space-y-4",

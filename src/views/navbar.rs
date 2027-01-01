@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 #[component]
 pub fn Navbar() -> Element {
     let route = use_route::<Route>();
-    let mut lang = use_context::<Signal<crate::i18n::Language>>();
+    let lang = use_context::<Signal<crate::i18n::Language>>();
 
     let home_class = if matches!(route, Route::Home {}) {
         "underline decoration-2 underline-offset-4"
@@ -27,17 +27,17 @@ pub fn Navbar() -> Element {
 
     rsx! {
         header {
-            class: "sticky top-0 z-50 w-full bg-kr-membrane border-b-1.5 border-kr-text-nucleus px-6 py-4",
+            class: "sticky top-0 z-50 w-full bg-kr-membrane border-b-1.5 border-kr-text-nucleus px-4 sm:px-6 py-3 md:py-4",
             div {
-                class: "max-w-6xl mx-auto flex justify-between items-center",
+                class: "max-w-6xl mx-auto flex flex-wrap md:flex-nowrap justify-between items-center gap-x-4 md:gap-x-8 gap-y-2",
 
                 // Brand Logo (Space Grotesk, Bold, Minimalist)
                 Link {
                     to: Route::Home {},
-                    class: "flex items-center gap-3 group",
+                    class: "flex items-center gap-3 group md:mr-auto",
                     svg {
                         view_box: "0 0 100 100",
-                        class: "w-12 h-12 text-kr-text-nucleus shrink-0 transition-transform duration-300 group-hover:scale-105",
+                        class: "w-9 h-9 md:w-12 md:h-12 text-kr-text-nucleus shrink-0 transition-transform duration-300 group-hover:scale-105",
                         fill: "currentColor",
                         xmlns: "http://www.w3.org/2000/svg",
 
@@ -74,66 +74,35 @@ pub fn Navbar() -> Element {
                         "Krynon"
                     }
                     span {
-                        class: "text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 border border-kr-text-nucleus text-kr-text-nucleus font-display transition-colors group-hover:bg-kr-text-nucleus group-hover:text-kr-bg-membrane",
+                        class: "hidden lg:inline text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 border border-kr-text-nucleus text-kr-text-nucleus font-display transition-colors group-hover:bg-kr-text-nucleus group-hover:text-kr-bg-membrane",
                         "{lang().t(\"Classification Engine\")}"
                     }
                 }
 
                 // Nav Items
                 nav {
-                    class: "flex items-center gap-6 sm:gap-8 font-display text-xs uppercase font-bold tracking-wider",
+                    class: "order-last md:order-none w-full md:w-auto flex items-center justify-between sm:justify-start gap-x-4 sm:gap-x-8 font-display text-[11px] md:text-xs uppercase font-bold md:tracking-wider",
 
                     // Use client-side navigation to avoid a full page reload
                     // (and the dev-server hot-patch toast that triggers on reload).
                     Link {
                         to: Route::Home {},
-                        class: "text-kr-text-nucleus {home_class}",
+                        class: "py-1.5 md:py-0 text-kr-text-nucleus {home_class}",
                         "{lang().t(\"Concepts\")}"
                     }
                     Link {
                         to: Route::Compare {},
-                        class: "text-kr-text-nucleus {compare_class}",
+                        class: "py-1.5 md:py-0 text-kr-text-nucleus {compare_class}",
                         "{lang().t(\"Workspace\")}"
                     }
                     Link {
                         to: Route::About {},
-                        class: "text-kr-text-nucleus {about_class}",
+                        class: "py-1.5 md:py-0 text-kr-text-nucleus {about_class}",
                         "{lang().t(\"Philosophy\")}"
                     }
-
-                    // Language Switcher
-                    {
-                        let en_class = if lang() == crate::i18n::Language::English {
-                            "px-2 py-0.5 transition-colors text-kr-turquoise font-bold"
-                        } else {
-                            "px-2 py-0.5 transition-colors hover:text-kr-nucleus text-kr-text-matrix"
-                        };
-                        let fr_class = if lang() == crate::i18n::Language::French {
-                            "px-2 py-0.5 transition-colors text-kr-turquoise font-bold"
-                        } else {
-                            "px-2 py-0.5 transition-colors hover:text-kr-nucleus text-kr-text-matrix"
-                        };
-                        rsx! {
-                            div {
-                                class: "flex items-center border border-kr-text-nucleus/20 font-mono text-[10px] tracking-normal uppercase shrink-0",
-                                button {
-                                    class: "{en_class}",
-                                    onclick: move |_| lang.set(crate::i18n::Language::English),
-                                    "EN"
-                                }
-                                span {
-                                    class: "text-kr-text-nucleus/30 select-none",
-                                    "|"
-                                }
-                                button {
-                                    class: "{fr_class}",
-                                    onclick: move |_| lang.set(crate::i18n::Language::French),
-                                    "FR"
-                                }
-                            }
-                        }
-                    }
                 }
+
+                LanguageSwitcher {}
             }
         }
 
@@ -146,24 +115,60 @@ pub fn Navbar() -> Element {
 
             // Shared Scientific Archival Footer
             footer {
-                class: "border-t-1.5 border-kr-text-nucleus bg-kr-membrane py-8 px-6 text-xs text-kr-text-nucleus font-display",
+                class: "border-t-1.5 border-kr-text-nucleus bg-kr-membrane py-8 px-4 sm:px-6 text-xs text-kr-text-nucleus font-display",
                 div {
                     class: "max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4",
                     p {
-                        class: "tracking-wider uppercase font-bold",
+                        class: "tracking-wider uppercase font-bold text-center sm:text-left",
                         "{lang().t(\"© 2026 KRYNON. DEVELOPED BY THE HOLOBION ORGANISATION. ALL SYSTEMS INTEGRATED.\")}"
                     }
                     div {
                         class: "flex gap-6 uppercase font-bold tracking-wider",
-                        Link { to: Route::About {}, class: "hover:underline", "{lang().t(\"Philosophy\")}" }
+                        Link { to: Route::About {}, class: "py-1 hover:underline", "{lang().t(\"Philosophy\")}" }
                         a {
                             href: "https://github.com/Holobion/Krynon",
                             target: "_blank",
-                            class: "hover:underline",
+                            class: "py-1 hover:underline",
                             "{lang().t(\"GitHub\")}"
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// Two-button switch that selects the UI language.
+#[component]
+fn LanguageSwitcher() -> Element {
+    let mut lang = use_context::<Signal<crate::i18n::Language>>();
+
+    let button_class = |language: crate::i18n::Language| {
+        if lang() == language {
+            "px-3 py-1.5 md:px-2 md:py-0.5 transition-colors text-kr-turquoise font-bold"
+        } else {
+            "px-3 py-1.5 md:px-2 md:py-0.5 transition-colors hover:text-kr-nucleus text-kr-text-matrix"
+        }
+    };
+    let en_class = button_class(crate::i18n::Language::English);
+    let fr_class = button_class(crate::i18n::Language::French);
+
+    rsx! {
+        div {
+            class: "flex items-center border border-kr-text-nucleus/20 font-mono text-[10px] font-bold tracking-normal uppercase shrink-0",
+            button {
+                class: "{en_class}",
+                onclick: move |_| lang.set(crate::i18n::Language::English),
+                "EN"
+            }
+            span {
+                class: "text-kr-text-nucleus/30 select-none",
+                "|"
+            }
+            button {
+                class: "{fr_class}",
+                onclick: move |_| lang.set(crate::i18n::Language::French),
+                "FR"
             }
         }
     }

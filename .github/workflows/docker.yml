@@ -17,6 +17,7 @@ permissions:
 jobs:
   build:
     name: Build image
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
 
     steps:

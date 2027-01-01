@@ -1,3 +1,4 @@
+use crate::contexts::DefaultLocale;
 use crate::model::{calculate_score, tr_description, tr_name, Criterion, Product};
 use dioxus::prelude::*;
 use std::collections::HashMap;
@@ -11,7 +12,7 @@ pub fn ProductCard(
 ) -> Element {
     let mut is_expanded = use_signal(|| false);
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
 
@@ -68,23 +69,24 @@ pub fn ProductCard(
 
     rsx! {
         div {
-            class: "bg-kr-cytoplasm border {card_border} p-5 kr-squarcle transition-all duration-300 hover:scale-[1.005] hover:shadow-md hover:border-kr-turquoise cursor-pointer relative overflow-hidden group shadow-sm hover:kr-halo",
+            class: "bg-kr-cytoplasm border {card_border} p-4 sm:p-5 kr-squarcle transition-all duration-300 hover:scale-[1.005] hover:shadow-md hover:border-kr-turquoise cursor-pointer relative overflow-hidden group shadow-sm hover:kr-halo",
             onclick: move |_| {
                 is_expanded.set(!is_expanded());
             },
 
             // Inner card header
             div {
-                class: "flex justify-between items-start gap-4",
+                class: "flex justify-between items-start gap-3 sm:gap-4",
                 div {
-                    class: "flex items-start gap-3",
+                    class: "flex items-start gap-3 min-w-0",
                     // Rank badge
                     span {
                         class: "flex items-center justify-center w-8 h-8 rounded-none border border-kr-nucleus shrink-0 text-sm tracking-tighter {rank_bg}",
                         "#{rank}"
                     }
                     div {
-                        h3 { class: "font-bold text-kr-nucleus text-lg group-hover:text-kr-turquoise transition-colors font-display", "{localized_product_name}" }
+                        class: "min-w-0",
+                        h3 { class: "font-bold text-kr-nucleus text-base sm:text-lg break-words group-hover:text-kr-turquoise transition-colors font-display", "{localized_product_name}" }
                         div { class: "flex flex-wrap items-center gap-2 mt-1",
                             span {
                                 class: "px-2 py-0.5 rounded-none text-xs font-extrabold bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 shrink-0",
@@ -104,7 +106,7 @@ pub fn ProductCard(
 
                 // Score Badge
                 div {
-                    class: "flex flex-col items-end",
+                    class: "flex flex-col items-end shrink-0",
                     span {
                         style: "background-color: var(--color-kr-turquoise) !important; color: white !important;",
                         class: "font-extrabold text-lg px-3.5 py-1 border border-kr-text-nucleus tabular-nums shadow-sm",
@@ -166,7 +168,7 @@ pub fn ProductCard(
                     },
 
                     div {
-                        class: "flex items-center gap-3 bg-kr-membrane p-3 kr-squarcle-sm text-xs font-medium text-kr-nucleus bg-dot-pattern",
+                        class: "flex flex-wrap items-center gap-x-3 gap-y-1 bg-kr-membrane p-3 kr-squarcle-sm text-xs font-medium text-kr-nucleus bg-dot-pattern",
                         span { class: "text-kr-matrix", "{lang().t(\"Market Pricing\")}" }
                         span { class: "font-extrabold text-emerald-600 text-sm", "{formatted_price}" }
                         if let (Some(qty), Some(unit)) = (product.quantity, product.unit.as_ref()) {
@@ -199,6 +201,7 @@ pub fn ProductCard(
                                     0.0
                                 };
                                 let contrib_rounded = (contribution * 10.0).round() / 10.0;
+                                let score_rounded = (score * 10.0).round() / 10.0;
                                 let score_percentage = score * 10.0;
 
                                 let color = match criterion.id.as_str() {
@@ -227,7 +230,7 @@ pub fn ProductCard(
                                                 span { class: "text-sm", "{criterion.emoji}" }
                                                 span { class: "text-xs font-semibold text-kr-nucleus", "{localized_crit_name}" }
                                             }
-                                            span { class: "text-xs font-bold text-kr-nucleus tabular-nums", "{score} / 10" }
+                                            span { class: "text-xs font-bold text-kr-nucleus tabular-nums whitespace-nowrap", "{score_rounded} / 10" }
                                         }
 
                                         // Score Bar
@@ -246,7 +249,7 @@ pub fn ProductCard(
                                             let score_label = lang().t(" to score");
                                             rsx! {
                                                 div {
-                                                    class: "flex justify-between items-center text-[10px] text-kr-matrix mt-2 font-medium",
+                                                    class: "flex flex-wrap justify-between items-center gap-x-3 text-[10px] text-kr-matrix mt-2 font-medium",
                                                     span { "{weight_label}{weight}" }
                                                     span { class: "text-kr-turquoise font-bold", "{adds_label}{contrib_rounded}{score_label}" }
                                                 }

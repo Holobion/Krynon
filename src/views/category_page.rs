@@ -1,3 +1,4 @@
+use crate::contexts::{DefaultLocale, SearchQuery};
 use crate::model::{load_app_data, tr_description, tr_name, Product, ProductType};
 use crate::Route;
 use dioxus::prelude::*;
@@ -9,15 +10,15 @@ use dioxus::prelude::*;
 #[component]
 pub fn CategoryPage(id: String) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
-    let mut search_query = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
+    let mut search_query = use_context::<SearchQuery>().0;
     let data =
         use_resource(move || async move { load_app_data(lang().as_code().to_string()).await });
     let cat_id = id.clone();
 
     rsx! {
         div {
-            class: "max-w-6xl mx-auto px-6 py-8",
+            class: "max-w-6xl mx-auto px-4 sm:px-6 py-8",
 
             match data() {
                 None => rsx! {
@@ -83,7 +84,7 @@ pub fn CategoryPage(id: String) -> Element {
                             rsx! {
                                 // Breadcrumb
                                 div {
-                                    class: "flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-kr-text-matrix mb-6",
+                                    class: "flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-kr-text-matrix mb-6",
                                     Link {
                                         to: Route::Compare {},
                                         class: "hover:text-kr-turquoise transition-colors",
@@ -107,11 +108,12 @@ pub fn CategoryPage(id: String) -> Element {
                                         }
                                     }
                                     div {
-                                        class: "flex items-start gap-4",
+                                        class: "flex items-start gap-3 sm:gap-4",
                                         span { class: "text-4xl leading-none mt-1", "{cat.emoji}" }
                                         div {
+                                            class: "min-w-0",
                                             h1 {
-                                                class: "text-3xl font-black text-kr-text-nucleus tracking-tight font-display uppercase leading-tight",
+                                                class: "text-2xl sm:text-3xl font-black text-kr-text-nucleus tracking-tight font-display uppercase leading-tight break-words",
                                                 "{tr_name(&cat.translations, &active, &default_locale_val)}"
                                             }
                                             p {
@@ -281,7 +283,7 @@ fn ProductTypeCard(
     target_id: String,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
 
@@ -292,7 +294,7 @@ fn ProductTypeCard(
 
             // Header
             div {
-                class: "kr-header-bar bg-kr-text-nucleus/5 flex justify-between items-center",
+                class: "kr-header-bar bg-kr-text-nucleus/5 flex flex-wrap justify-between items-center gap-x-3 gap-y-1",
                 div {
                     class: "flex items-center gap-2",
                     span { class: "text-base", "{product_type.emoji}" }
@@ -304,11 +306,11 @@ fn ProductTypeCard(
                 div {
                     class: "flex items-center gap-3",
                     span {
-                        class: "font-mono text-[9px] px-2 py-0.5 border border-kr-text-nucleus/30 text-kr-text-matrix",
+                        class: "font-mono text-[9px] px-2 py-0.5 border border-kr-text-nucleus/30 text-kr-text-matrix whitespace-nowrap",
                         "{total_count} {lang().t(\"products\")}"
                     }
                     span {
-                        class: "font-mono text-[9px] text-kr-turquoise font-bold opacity-0 group-hover:opacity-100 transition-opacity",
+                        class: "hidden sm:inline font-mono text-[9px] text-kr-turquoise font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity",
                         "{lang().t(\"OPEN →\")}"
                     }
                 }

@@ -1,4 +1,5 @@
 use crate::components::{ProductCard, WeightSlider};
+use crate::contexts::{DefaultLocale, SearchQuery};
 use crate::model::{
     calculate_score, create_product, get_combined_criteria, load_app_data, tr_description, tr_name,
     Category, NewProductInput, Product, ProductType, TranslationEntry,
@@ -10,8 +11,8 @@ use std::collections::HashMap;
 #[component]
 pub fn WorkspacePage(id: String) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
-    let mut search_query = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
+    let mut search_query = use_context::<SearchQuery>().0;
     let data =
         use_resource(move || async move { load_app_data(lang().as_code().to_string()).await });
     let pt_id = id.clone();
@@ -46,10 +47,10 @@ pub fn WorkspacePage(id: String) -> Element {
     });
 
     if let Some(Err(_)) = data() {
-        return rsx! { div { class: "max-w-6xl mx-auto px-6 py-20 text-rose-600", "{lang().t(\"Failed to load product data.\")}" } };
+        return rsx! { div { class: "max-w-6xl mx-auto px-4 sm:px-6 py-20 text-rose-600", "{lang().t(\"Failed to load product data.\")}" } };
     }
     if categories.read().is_empty() || product_types.read().is_empty() {
-        return rsx! { div { class: "max-w-6xl mx-auto px-6 py-20 text-kr-text-matrix font-mono text-xs animate-pulse", "{lang().t(\"Loading classification data...\")}" } };
+        return rsx! { div { class: "max-w-6xl mx-auto px-4 sm:px-6 py-20 text-kr-text-matrix font-mono text-xs animate-pulse", "{lang().t(\"Loading classification data...\")}" } };
     }
 
     let active = lang().as_code().to_string();
@@ -60,7 +61,7 @@ pub fn WorkspacePage(id: String) -> Element {
         Some(p) => p,
         None => {
             return rsx! {
-                div { class: "max-w-6xl mx-auto px-6 py-20 text-center space-y-4",
+                div { class: "max-w-6xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4",
                     h2 { class: "text-xl font-bold text-kr-text-nucleus font-display", "{lang().t(\"Product type not found\")}" }
                     Link { to: Route::Compare {}, class: "text-kr-turquoise text-sm hover:underline", "{lang().t(\"← Back to Workspace\")}" }
                 }
@@ -109,11 +110,11 @@ pub fn WorkspacePage(id: String) -> Element {
 
     rsx! {
         div {
-            class: "max-w-6xl mx-auto px-6 py-8",
+            class: "max-w-6xl mx-auto px-4 sm:px-6 py-8",
 
             // Breadcrumb
             div {
-                class: "flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-kr-text-matrix mb-6",
+                class: "flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-kr-text-matrix mb-6",
                 Link { to: Route::Compare {}, class: "hover:text-kr-turquoise transition-colors", "{lang().t(\"Workspace\")}" }
                 span { class: "text-kr-text-nucleus/30", "/" }
                 if let Some(ref cat) = parent_cat {
@@ -138,10 +139,11 @@ pub fn WorkspacePage(id: String) -> Element {
                     span { class: "font-mono text-[10px] uppercase tracking-widest text-kr-text-matrix", "{lang().t(\"Product Type // Analytical Workspace\")}" }
                 }
                 div {
-                    class: "flex items-start gap-4",
+                    class: "flex items-start gap-3 sm:gap-4",
                     span { class: "text-4xl leading-none mt-1", "{pt.emoji}" }
                     div {
-                        h1 { class: "text-3xl font-black text-kr-text-nucleus tracking-tight font-display uppercase",
+                        class: "min-w-0",
+                        h1 { class: "text-2xl sm:text-3xl font-black text-kr-text-nucleus tracking-tight font-display uppercase break-words",
                             "{tr_name(&pt.translations, &active, &default_locale_val)}"
                         }
                         p { class: "font-serif italic text-kr-text-matrix mt-1 leading-relaxed max-w-2xl text-sm",
@@ -189,7 +191,7 @@ pub fn WorkspacePage(id: String) -> Element {
                     div {
                         class: "bg-kr-cytoplasm border border-kr-text-nucleus/20 p-5",
                         div {
-                            class: "flex justify-between items-start",
+                            class: "flex flex-wrap justify-between items-start gap-2",
                             h2 { class: "text-base font-bold text-kr-text-nucleus flex items-center gap-2 font-display",
                                 span { "{pt.emoji}" }
                                 span { "{tr_name(&pt.translations, &active, &default_locale_val)}" }
@@ -232,10 +234,10 @@ pub fn WorkspacePage(id: String) -> Element {
                     div {
                         class: "space-y-3.5",
                         div {
-                            class: "flex justify-between items-center px-1",
+                            class: "flex justify-between items-center gap-3 px-1",
                             h3 { class: "text-xs font-bold text-kr-text-matrix uppercase tracking-widest font-display", "{lang().t(\"Customize Criteria Weight\")}" }
                             button {
-                                class: "text-[10px] text-kr-turquoise hover:text-kr-turquoise/80 font-bold",
+                                class: "shrink-0 py-1.5 text-[10px] text-kr-turquoise hover:text-kr-turquoise/80 font-bold",
                                 onclick: move |_| {
                                     let reset: HashMap<String, f64> = active_criteria_for_reset.iter().map(|c| (c.id.clone(), 5.0)).collect();
                                     weights.set(reset);
@@ -275,11 +277,11 @@ pub fn WorkspacePage(id: String) -> Element {
 
                     // Header row
                     div {
-                        class: "flex justify-between items-center px-2",
+                        class: "flex flex-wrap justify-between items-center gap-x-4 gap-y-3 px-1 sm:px-2",
                         h3 { class: "text-xs font-bold text-kr-text-matrix uppercase tracking-widest font-display", "{lang().t(\"Analytical Ranking\")}" }
                         div {
-                            class: "flex items-center gap-3",
-                            span { class: "text-xs text-kr-text-matrix font-semibold", "{sorted_products.len()}{lang().t(\" Items Sorted\")}" }
+                            class: "flex grow sm:grow-0 items-center justify-between gap-3",
+                            span { class: "text-xs text-kr-text-matrix font-semibold whitespace-nowrap", "{sorted_products.len()}{lang().t(\" Items Sorted\")}" }
                             button {
                                 style: if show_add_product_form() { "background-color: transparent !important; color: var(--color-kr-turquoise) !important; border-color: var(--color-kr-turquoise) !important;" } else { "background-color: var(--color-kr-turquoise) !important; color: white !important;" },
                                 class: "kr-btn-pill px-3 py-1 text-[11px] transition-all active:scale-95 shadow-sm",
@@ -292,7 +294,7 @@ pub fn WorkspacePage(id: String) -> Element {
                     // Add product form
                     if show_add_product_form() {
                         div {
-                            class: "bg-kr-cytoplasm border border-kr-turquoise p-6 space-y-4 animate-fade-in-down bg-dot-pattern",
+                            class: "bg-kr-cytoplasm border border-kr-turquoise p-4 sm:p-6 space-y-4 animate-fade-in-down bg-dot-pattern",
                             h4 { class: "font-bold text-kr-text-nucleus text-base font-display flex items-center gap-2",
                                 span { "✨" }
                                 span { "{lang().t(\"Add Product to \")}{tr_name(&pt.translations, &active, &default_locale_val)}" }

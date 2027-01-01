@@ -1,3 +1,4 @@
+use crate::contexts::{DefaultLocale, SearchQuery};
 use crate::model::{
     create_category, create_product, create_product_type, get_combined_criteria, load_app_data,
     tr_description, tr_name, AppData, Category, NewCategoryInput, NewProductInput,
@@ -14,8 +15,8 @@ use std::collections::HashMap;
 #[component]
 pub fn Compare() -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
-    let mut search_query = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
+    let mut search_query = use_context::<SearchQuery>().0;
     let mut show_create_product_modal = use_signal(|| false);
     let mut refresh_token = use_signal(|| 0_u64);
     let refresh_nonce = refresh_token;
@@ -33,7 +34,7 @@ pub fn Compare() -> Element {
 
     rsx! {
         div {
-            class: "max-w-6xl mx-auto px-6 py-8",
+            class: "max-w-6xl mx-auto px-4 sm:px-6 py-8",
 
             // Page Header
             div {
@@ -315,7 +316,7 @@ fn CategoryCard(
     target_id: String,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
 
@@ -440,7 +441,7 @@ fn CreateProductModal(
     on_saved: EventHandler<()>,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
 
     let active_locale = lang().as_code().to_string();
     let default_locale_val = default_locale();
@@ -575,14 +576,14 @@ fn CreateProductModal(
 
     rsx! {
         div {
-            class: "fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto",
+            class: "fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto",
             onclick: close_modal,
             div {
-                class: "relative w-full max-w-5xl mt-8 mb-12 bg-kr-cytoplasm border border-kr-text-nucleus shadow-2xl",
+                class: "relative w-full min-w-0 max-w-5xl sm:mt-8 mb-12 bg-kr-cytoplasm border border-kr-text-nucleus shadow-2xl",
                 onclick: move |e| e.stop_propagation(),
 
                 div {
-                    class: "flex items-center justify-between gap-4 border-b border-kr-text-nucleus/10 px-6 py-4 bg-kr-text-nucleus/5",
+                    class: "flex items-center justify-between gap-4 border-b border-kr-text-nucleus/10 px-4 sm:px-6 py-4 bg-kr-text-nucleus/5",
                     div {
                         h3 { class: "text-base font-bold text-kr-text-nucleus font-display uppercase tracking-wide", "{lang().t(\"Add Product\")}" }
                         p { class: "text-xs text-kr-text-matrix font-serif italic", "{lang().t(\"Select categories and product type, or create them if needed.\")}" }
@@ -595,7 +596,7 @@ fn CreateProductModal(
                 }
 
                 div {
-                    class: "grid grid-cols-1 lg:grid-cols-2 gap-6 p-6",
+                    class: "grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6",
 
                     div {
                         class: "space-y-4",

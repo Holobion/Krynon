@@ -139,8 +139,14 @@ h1, h2, h3, h4, h5, h6 {
 .kr-grid-box {
   border: 1.5px solid var(--kr-text-nucleus);
   background-color: var(--kr-bg-membrane);
-  padding: 1.5rem;
+  padding: 1rem;
   position: relative;
+}
+
+@media (width >= 40rem) {
+  .kr-grid-box {
+    padding: 1.5rem;
+  }
 }
 
 .kr-header-bar {

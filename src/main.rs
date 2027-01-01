@@ -1,10 +1,13 @@
 // The dioxus prelude contains a ton of common items used in dioxus apps.
 use dioxus::prelude::*;
 
+use contexts::{DefaultLocale, SearchQuery};
 use views::{About, CategoryPage, Compare, Home, Navbar, WorkspacePage};
 
 /// Define a components module that contains all shared components for our app.
 mod components;
+/// Typed contexts shared by the whole app.
+mod contexts;
 /// Reads the PostgreSQL connection settings from the environment.
 #[cfg(feature = "server")]
 mod database_settings;
@@ -48,7 +51,7 @@ fn main() {
 #[component]
 fn App() -> Element {
     let search_query = use_signal(|| "".to_string());
-    use_context_provider(|| search_query);
+    use_context_provider(|| SearchQuery(search_query));
 
     // UI language selection (used for static UI labels and the active locale
     // when resolving translation maps). The choice is persisted in a
@@ -142,7 +145,7 @@ fn App() -> Element {
     // the fallback when an entity is missing a translation for the active
     // language.
     let mut default_locale = use_signal(|| "en".to_string());
-    use_context_provider(|| default_locale);
+    use_context_provider(|| DefaultLocale(default_locale));
     let mut enabled_locales = use_signal(Vec::<String>::new);
     use_context_provider(|| enabled_locales);
 

@@ -231,7 +231,7 @@ pub fn Home() -> Element {
             section {
                 class: "border-b-1.5 border-kr-text-nucleus bg-grid-pattern py-16 md:py-24",
                 div {
-                    class: "max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center",
+                    class: "max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center",
 
                     // Left Column: Massive geometric text
                     div {
@@ -245,7 +245,7 @@ pub fn Home() -> Element {
                             }
                         }
                         h1 {
-                            class: "text-5xl md:text-7xl font-black text-kr-text-nucleus tracking-tight leading-none uppercase font-display",
+                            class: "text-4xl sm:text-5xl md:text-7xl font-black text-kr-text-nucleus tracking-tight leading-none uppercase font-display",
                             "{lang().t(\"Separate criteria.\")}"
                             br {}
                             "{lang().t(\"Decide with clarity.\")}"
@@ -300,7 +300,7 @@ pub fn Home() -> Element {
             // ------------------------------------------
             section {
                 id: "phylogeny",
-                class: "max-w-6xl mx-auto px-6",
+                class: "max-w-6xl mx-auto px-4 sm:px-6",
                 div {
                     class: "border-b-1.5 border-kr-text-nucleus pb-3 mb-8 flex justify-between items-end",
                     h2 {
@@ -411,7 +411,7 @@ pub fn Home() -> Element {
             // ------------------------------------------
             section {
                 id: "archive",
-                class: "max-w-6xl mx-auto px-6",
+                class: "max-w-6xl mx-auto px-4 sm:px-6",
                 div {
                     class: "border-b-1.5 border-kr-text-nucleus pb-3 mb-8 flex justify-between items-end",
                     h2 {
@@ -425,7 +425,7 @@ pub fn Home() -> Element {
                 }
 
                 div {
-                    class: "grid grid-cols-1 md:grid-cols-3 gap-6",
+                    class: "grid grid-cols-1 lg:grid-cols-3 gap-6",
 
                     // Card 1: K-CORE (Sage Header)
                     div {
@@ -437,7 +437,7 @@ pub fn Home() -> Element {
                             span { class: "font-mono text-[9px] px-1 border border-kr-text-nucleus bg-kr-membrane/60", "RUST" }
                         }
                         div {
-                            class: "p-6 flex flex-col justify-between flex-grow h-[220px] bg-dot-pattern-dense",
+                            class: "p-4 sm:p-6 flex flex-col justify-between gap-6 flex-grow lg:min-h-[220px] bg-dot-pattern-dense",
                             div {
                                 class: "space-y-3",
                                 p {
@@ -463,7 +463,7 @@ pub fn Home() -> Element {
                             span { class: "font-mono text-[9px] px-1 border border-kr-text-nucleus bg-kr-membrane/60", "DIOXUS" }
                         }
                         div {
-                            class: "p-6 flex flex-col justify-between flex-grow h-[220px] bg-dot-pattern-dense",
+                            class: "p-4 sm:p-6 flex flex-col justify-between gap-6 flex-grow lg:min-h-[220px] bg-dot-pattern-dense",
                             div {
                                 class: "space-y-3",
                                 p {
@@ -489,7 +489,7 @@ pub fn Home() -> Element {
                             span { class: "font-mono text-[9px] px-1 border border-kr-text-nucleus bg-kr-membrane/60", "POSTGRES" }
                         }
                         div {
-                            class: "p-6 flex flex-col justify-between flex-grow h-[220px] bg-dot-pattern-dense",
+                            class: "p-4 sm:p-6 flex flex-col justify-between gap-6 flex-grow lg:min-h-[220px] bg-dot-pattern-dense",
                             div {
                                 class: "space-y-3",
                                 p {
@@ -511,13 +511,13 @@ pub fn Home() -> Element {
             // WORKSPACE CALL TO ACTION SECTION (Bento box)
             // ------------------------------------------
             section {
-                class: "max-w-6xl mx-auto px-6",
+                class: "max-w-6xl mx-auto px-4 sm:px-6",
                 div {
                     class: "kr-grid-box p-0 overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch bg-grid-pattern",
 
                     // Left bento cell: Title & Info
                     div {
-                        class: "md:col-span-8 p-8 md:p-12 space-y-6 flex flex-col justify-center",
+                        class: "md:col-span-8 p-4 sm:p-8 md:p-12 space-y-6 flex flex-col justify-center",
                         div {
                             class: "font-mono text-xs uppercase tracking-widest text-kr-text-matrix border-l-2 border-kr-text-nucleus pl-3 py-0.5",
                             "{lang().t(\"Analytical Workspace // Criteria Filter\")}"
@@ -534,7 +534,7 @@ pub fn Home() -> Element {
 
                     // Right bento cell: Navigation Button
                     div {
-                        class: "md:col-span-4 p-8 md:p-12 border-t-1.5 md:border-t-0 md:border-l-1.5 border-kr-text-nucleus flex items-center justify-center bg-kr-turquoise/5 bg-dot-pattern-dense",
+                        class: "md:col-span-4 p-4 sm:p-8 md:p-12 border-t-1.5 md:border-t-0 md:border-l-1.5 border-kr-text-nucleus flex items-center justify-center bg-kr-turquoise/5 bg-dot-pattern-dense",
                         Link {
                             to: Route::Compare {},
                             style: "background-color: var(--color-kr-turquoise) !important; color: white !important;",

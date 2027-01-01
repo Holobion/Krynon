@@ -1,3 +1,4 @@
+use crate::contexts::DefaultLocale;
 use crate::model::{tr_description, tr_name, Translations};
 use dioxus::prelude::*;
 
@@ -10,7 +11,7 @@ pub fn WeightSlider(
     onchange: EventHandler<f64>,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
     let rounded_weight = (weight * 10.0).round() / 10.0;
@@ -21,15 +22,15 @@ pub fn WeightSlider(
         div {
             class: "bg-kr-cytoplasm border border-kr-matrix/10 p-4 kr-squarcle-sm transition-all duration-300 hover:border-kr-nucleus shadow-sm hover:kr-halo",
             div {
-                class: "flex justify-between items-center",
+                class: "flex justify-between items-center gap-2 sm:gap-3",
                 div {
-                    class: "flex items-center gap-2",
-                    span { class: "text-lg", "{emoji}" }
-                    h4 { class: "font-semibold text-kr-nucleus text-sm tracking-wide font-display", "{localized_name}" }
+                    class: "flex items-center gap-2 min-w-0",
+                    span { class: "text-lg shrink-0", "{emoji}" }
+                    h4 { class: "min-w-0 break-words font-semibold text-kr-nucleus text-[13px] sm:text-sm sm:tracking-wide font-display", "{localized_name}" }
                 }
                 span {
                     style: "background-color: var(--color-kr-turquoise) !important; color: white !important;",
-                    class: "text-xs font-extrabold px-2.5 py-0.5 border border-kr-text-nucleus tabular-nums",
+                    class: "shrink-0 text-xs font-extrabold px-2.5 py-0.5 border border-kr-text-nucleus tabular-nums",
                     "W: {rounded_weight}"
                 }
             }

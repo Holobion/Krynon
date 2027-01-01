@@ -46,15 +46,12 @@ jobs:
           #   - sha-<short>: always, for traceability
           #   - latest:  on the default branch
           #   - <cargo-version>: taken from Cargo.toml (single source of truth)
+          # The title, description, source and licence labels come from the GitHub repository.
           tags: |
             type=sha,format=short
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.version.outputs.version }}
           labels: |
-            org.opencontainers.image.title=Krynon
-            org.opencontainers.image.description=Production Docker image for the Krynon application
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.licenses=MIT
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
 
       - name: Build the image into an archive

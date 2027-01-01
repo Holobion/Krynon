@@ -1,3 +1,4 @@
+use crate::contexts::{DefaultLocale, SearchQuery};
 use crate::model::{
     create_category, create_product, create_product_type, get_combined_criteria, load_app_data,
     tr_description, tr_name, AppData, Category, NewCategoryInput, NewProductInput,
@@ -14,8 +15,8 @@ use std::collections::HashMap;
 #[component]
 pub fn Compare() -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
-    let mut search_query = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
+    let mut search_query = use_context::<SearchQuery>().0;
     let mut show_create_product_modal = use_signal(|| false);
     let mut refresh_token = use_signal(|| 0_u64);
     let refresh_nonce = refresh_token;
@@ -315,7 +316,7 @@ fn CategoryCard(
     target_id: String,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
 
@@ -440,7 +441,7 @@ fn CreateProductModal(
     on_saved: EventHandler<()>,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
 
     let active_locale = lang().as_code().to_string();
     let default_locale_val = default_locale();

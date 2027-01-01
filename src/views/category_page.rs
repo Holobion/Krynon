@@ -1,3 +1,4 @@
+use crate::contexts::{DefaultLocale, SearchQuery};
 use crate::model::{load_app_data, tr_description, tr_name, Product, ProductType};
 use crate::Route;
 use dioxus::prelude::*;
@@ -9,8 +10,8 @@ use dioxus::prelude::*;
 #[component]
 pub fn CategoryPage(id: String) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
-    let mut search_query = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
+    let mut search_query = use_context::<SearchQuery>().0;
     let data =
         use_resource(move || async move { load_app_data(lang().as_code().to_string()).await });
     let cat_id = id.clone();
@@ -282,7 +283,7 @@ fn ProductTypeCard(
     target_id: String,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
 

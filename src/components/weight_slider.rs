@@ -1,3 +1,4 @@
+use crate::contexts::DefaultLocale;
 use crate::model::{tr_description, tr_name, Translations};
 use dioxus::prelude::*;
 
@@ -10,7 +11,7 @@ pub fn WeightSlider(
     onchange: EventHandler<f64>,
 ) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
     let rounded_weight = (weight * 10.0).round() / 10.0;

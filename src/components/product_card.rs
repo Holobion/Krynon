@@ -1,3 +1,4 @@
+use crate::contexts::DefaultLocale;
 use crate::model::{calculate_score, tr_description, tr_name, Criterion, Product};
 use dioxus::prelude::*;
 use std::collections::HashMap;
@@ -11,7 +12,7 @@ pub fn ProductCard(
 ) -> Element {
     let mut is_expanded = use_signal(|| false);
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
     let active = lang().as_code().to_string();
     let default_locale_val = default_locale();
 

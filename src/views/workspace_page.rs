@@ -1,4 +1,5 @@
 use crate::components::{ProductCard, WeightSlider};
+use crate::contexts::{DefaultLocale, SearchQuery};
 use crate::model::{
     calculate_score, create_product, get_combined_criteria, load_app_data, tr_description, tr_name,
     Category, NewProductInput, Product, ProductType, TranslationEntry,
@@ -10,8 +11,8 @@ use std::collections::HashMap;
 #[component]
 pub fn WorkspacePage(id: String) -> Element {
     let lang = use_context::<Signal<crate::i18n::Language>>();
-    let default_locale = use_context::<Signal<String>>();
-    let mut search_query = use_context::<Signal<String>>();
+    let default_locale = use_context::<DefaultLocale>().0;
+    let mut search_query = use_context::<SearchQuery>().0;
     let data =
         use_resource(move || async move { load_app_data(lang().as_code().to_string()).await });
     let pt_id = id.clone();

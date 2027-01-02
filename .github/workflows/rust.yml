@@ -18,6 +18,20 @@ jobs:
     if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: krynon
+          POSTGRES_PASSWORD: krynon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U krynon"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
     - uses: actions/checkout@v7
     - name: Create a placeholder for the generated stylesheet
@@ -26,3 +40,10 @@ jobs:
       run: cargo build --verbose
     - name: Run tests
       run: cargo test --verbose
+    - name: Run end-to-end tests
+      run: cargo test --no-default-features --features server --test creation -- --ignored
+      env:
+        POSTGRES_HOST: localhost
+        POSTGRES_PORT: 5432
+        POSTGRES_USER: krynon
+        POSTGRES_PASSWORD: krynon_test

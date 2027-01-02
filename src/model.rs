@@ -1,3 +1,5 @@
+#[cfg(feature = "server")]
+use crate::server_error::{database_error, rejected_input};
 use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 #[cfg(feature = "server")]
@@ -1006,36 +1008,29 @@ fn id_source_name<'a>(
 
 #[post("/api/categories")]
 pub async fn create_category(input: NewCategoryInput) -> Result<Category, ServerFnError> {
+    input.validate().map_err(rejected_input)?;
     let pool = crate::db::server::get_pool().await;
     let default_locale = active_locale_for_request(pool)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let enabled = enabled_locale_set(pool)
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let cleaned = process_translations(&input.translations, &enabled)
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let source_name = id_source_name(&cleaned, &default_locale)
-        .ok_or_else(|| ServerFnError::new("Missing name".to_string()))?;
+        .map_err(database_error)?;
+    let enabled = enabled_locale_set(pool).await.map_err(database_error)?;
+    let cleaned = process_translations(&input.translations, &enabled).map_err(rejected_input)?;
+    let source_name =
+        id_source_name(&cleaned, &default_locale).ok_or_else(|| rejected_input("Missing name"))?;
     let category_id = generate_unique_category_id(pool, source_name)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
+    let mut tx = pool.begin().await.map_err(database_error)?;
     sqlx::query("INSERT INTO categories (id, emoji) VALUES ($1, $2)")
         .bind(&category_id)
         .bind(&input.emoji)
         .execute(&mut *tx)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
     insert_category_translations(&mut tx, &category_id, &cleaned)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    tx.commit()
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
+    tx.commit().await.map_err(database_error)?;
     let mut translations = Translations::new();
     for (locale, name, description) in cleaned {
         translations.insert(locale, LocalizedText { name, description });
@@ -1050,30 +1045,25 @@ pub async fn create_category(input: NewCategoryInput) -> Result<Category, Server
 
 #[post("/api/product-types")]
 pub async fn create_product_type(input: NewProductTypeInput) -> Result<ProductType, ServerFnError> {
+    input.validate().map_err(rejected_input)?;
     let pool = crate::db::server::get_pool().await;
     let default_locale = active_locale_for_request(pool)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let enabled = enabled_locale_set(pool)
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let cleaned = process_translations(&input.translations, &enabled)
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let source_name = id_source_name(&cleaned, &default_locale)
-        .ok_or_else(|| ServerFnError::new("Missing name".to_string()))?;
+        .map_err(database_error)?;
+    let enabled = enabled_locale_set(pool).await.map_err(database_error)?;
+    let cleaned = process_translations(&input.translations, &enabled).map_err(rejected_input)?;
+    let source_name =
+        id_source_name(&cleaned, &default_locale).ok_or_else(|| rejected_input("Missing name"))?;
     let product_type_id = generate_unique_product_type_id(pool, source_name)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
+    let mut tx = pool.begin().await.map_err(database_error)?;
     sqlx::query("INSERT INTO product_types (id, emoji) VALUES ($1, $2)")
         .bind(&product_type_id)
         .bind(&input.emoji)
         .execute(&mut *tx)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
     for category_id in &input.category_ids {
         sqlx::query(
             "INSERT INTO product_type_categories (product_type_id, category_id)
@@ -1083,14 +1073,12 @@ pub async fn create_product_type(input: NewProductTypeInput) -> Result<ProductTy
         .bind(category_id)
         .execute(&mut *tx)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
     }
     insert_product_type_translations(&mut tx, &product_type_id, &cleaned)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    tx.commit()
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
+    tx.commit().await.map_err(database_error)?;
     let mut translations = Translations::new();
     for (locale, name, description) in cleaned {
         translations.insert(locale, LocalizedText { name, description });
@@ -1107,24 +1095,19 @@ pub async fn create_product_type(input: NewProductTypeInput) -> Result<ProductTy
 
 #[post("/api/products")]
 pub async fn create_product(input: NewProductInput) -> Result<Product, ServerFnError> {
+    input.validate().map_err(rejected_input)?;
     let pool = crate::db::server::get_pool().await;
     let default_locale = active_locale_for_request(pool)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let enabled = enabled_locale_set(pool)
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let cleaned = process_translations(&input.translations, &enabled)
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let source_name = id_source_name(&cleaned, &default_locale)
-        .ok_or_else(|| ServerFnError::new("Missing name".to_string()))?;
+        .map_err(database_error)?;
+    let enabled = enabled_locale_set(pool).await.map_err(database_error)?;
+    let cleaned = process_translations(&input.translations, &enabled).map_err(rejected_input)?;
+    let source_name =
+        id_source_name(&cleaned, &default_locale).ok_or_else(|| rejected_input("Missing name"))?;
     let product_id = generate_unique_product_id(pool, source_name)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
+    let mut tx = pool.begin().await.map_err(database_error)?;
     sqlx::query(
         "INSERT INTO products (id, price, quantity, unit, product_type_id)
          VALUES ($1, $2, $3, $4, $5)",
@@ -1136,7 +1119,7 @@ pub async fn create_product(input: NewProductInput) -> Result<Product, ServerFnE
     .bind(&input.product_type_id)
     .execute(&mut *tx)
     .await
-    .map_err(|err| ServerFnError::new(err.to_string()))?;
+    .map_err(database_error)?;
     for (criterion_id, score) in &input.scores {
         sqlx::query(
             "INSERT INTO product_scores (product_id, criterion_id, score)
@@ -1147,14 +1130,12 @@ pub async fn create_product(input: NewProductInput) -> Result<Product, ServerFnE
         .bind(*score as f32)
         .execute(&mut *tx)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
     }
     insert_product_translations(&mut tx, &product_id, &cleaned)
         .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
-    tx.commit()
-        .await
-        .map_err(|err| ServerFnError::new(err.to_string()))?;
+        .map_err(database_error)?;
+    tx.commit().await.map_err(database_error)?;
     let mut translations = Translations::new();
     for (locale, name, description) in cleaned {
         translations.insert(locale, LocalizedText { name, description });

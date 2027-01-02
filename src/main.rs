@@ -15,8 +15,14 @@ mod database_settings;
 mod db;
 /// Internationalization translation module.
 pub mod i18n;
+/// Limits applied to the data that visitors submit.
+#[cfg(feature = "server")]
+mod input_validation;
 /// Define a model module that contains the core analytical logic and mock seed data.
 mod model;
+/// Converts server failures into errors that are safe to send to clients.
+#[cfg(feature = "server")]
+mod server_error;
 /// Define a views module that contains the UI for all Layouts and Routes for our app.
 mod views;
 

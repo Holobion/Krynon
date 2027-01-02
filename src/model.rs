@@ -861,7 +861,6 @@ fn is_valid_bcp47(tag: &str) -> bool {
 fn clean_translation(
     entry: &TranslationEntry,
     enabled: &std::collections::HashSet<String>,
-    default_locale: &str,
 ) -> Result<Option<(String, String, Option<String>)>, String> {
     let locale = entry.locale.trim().to_string();
     if locale.is_empty() {
@@ -883,12 +882,6 @@ fn clean_translation(
         .as_ref()
         .map(|d| d.trim().to_string())
         .filter(|d| !d.is_empty());
-    // The default-locale name must always be present; if the client sent only
-    // an optional locale, that is acceptable, but the default must be filled
-    // elsewhere. We do NOT manufacture a name here.
-    if locale == default_locale {
-        // Make sure description is at least NULL when missing.
-    }
     Ok(Some((locale, name, description)))
 }
 // ============================================================================
@@ -964,15 +957,22 @@ async fn insert_product_translations(
     Ok(())
 }
 
+/// Validates and cleans the translations submitted for a new entity.
+///
+/// Any enabled locale is accepted on its own: the default locale is not required, because the
+/// frontend falls back to whichever translation exists.
+///
+/// # Errors
+///
+/// Returns a message when a locale is duplicated, invalid or disabled, or when no translation
+/// has a non-empty name.
 #[cfg(feature = "server")]
 fn process_translations(
     entries: &[TranslationEntry],
     enabled: &std::collections::HashSet<String>,
-    default_locale: &str,
 ) -> Result<Vec<(String, String, Option<String>)>, String> {
     let mut out = Vec::new();
     let mut seen_locales: std::collections::HashSet<String> = std::collections::HashSet::new();
-    let mut has_default = false;
     for entry in entries {
         if !seen_locales.insert(entry.locale.clone()) {
             return Err(format!(
@@ -980,19 +980,28 @@ fn process_translations(
                 entry.locale
             ));
         }
-        if let Some(cleaned) = clean_translation(entry, enabled, default_locale)? {
-            if cleaned.0 == default_locale {
-                has_default = true;
-            }
+        if let Some(cleaned) = clean_translation(entry, enabled)? {
             out.push(cleaned);
         }
     }
-    if !has_default {
-        return Err(format!(
-            "Translations must include the default locale '{default_locale}' with a non-empty name"
-        ));
+    if out.is_empty() {
+        return Err("At least one translation must have a non-empty name".to_string());
     }
     Ok(out)
+}
+
+/// Picks the name used to derive an entity id: the default-locale name when it exists, otherwise
+/// the first submitted one. Returns `None` when there is no translation.
+#[cfg(feature = "server")]
+fn id_source_name<'a>(
+    translations: &'a [(String, String, Option<String>)],
+    default_locale: &str,
+) -> Option<&'a str> {
+    translations
+        .iter()
+        .find(|(locale, _, _)| locale == default_locale)
+        .or_else(|| translations.first())
+        .map(|(_, name, _)| name.as_str())
 }
 
 #[post("/api/categories")]
@@ -1004,16 +1013,11 @@ pub async fn create_category(input: NewCategoryInput) -> Result<Category, Server
     let enabled = enabled_locale_set(pool)
         .await
         .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let cleaned = process_translations(&input.translations, &enabled, &default_locale)
+    let cleaned = process_translations(&input.translations, &enabled)
         .map_err(|err| ServerFnError::new(err.to_string()))?;
-    // The slug is derived from the current-locale (default) name only. We do
-    // NOT mix other locales' content into the id.
-    let current_name = cleaned
-        .iter()
-        .find(|(loc, _, _)| loc == &default_locale)
-        .map(|(_, n, _)| n.clone())
-        .ok_or_else(|| ServerFnError::new("Missing default-locale name".to_string()))?;
-    let category_id = generate_unique_category_id(pool, &current_name)
+    let source_name = id_source_name(&cleaned, &default_locale)
+        .ok_or_else(|| ServerFnError::new("Missing name".to_string()))?;
+    let category_id = generate_unique_category_id(pool, source_name)
         .await
         .map_err(|err| ServerFnError::new(err.to_string()))?;
     let mut tx = pool
@@ -1053,14 +1057,11 @@ pub async fn create_product_type(input: NewProductTypeInput) -> Result<ProductTy
     let enabled = enabled_locale_set(pool)
         .await
         .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let cleaned = process_translations(&input.translations, &enabled, &default_locale)
+    let cleaned = process_translations(&input.translations, &enabled)
         .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let current_name = cleaned
-        .iter()
-        .find(|(loc, _, _)| loc == &default_locale)
-        .map(|(_, n, _)| n.clone())
-        .ok_or_else(|| ServerFnError::new("Missing default-locale name".to_string()))?;
-    let product_type_id = generate_unique_product_type_id(pool, &current_name)
+    let source_name = id_source_name(&cleaned, &default_locale)
+        .ok_or_else(|| ServerFnError::new("Missing name".to_string()))?;
+    let product_type_id = generate_unique_product_type_id(pool, source_name)
         .await
         .map_err(|err| ServerFnError::new(err.to_string()))?;
     let mut tx = pool
@@ -1113,14 +1114,11 @@ pub async fn create_product(input: NewProductInput) -> Result<Product, ServerFnE
     let enabled = enabled_locale_set(pool)
         .await
         .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let cleaned = process_translations(&input.translations, &enabled, &default_locale)
+    let cleaned = process_translations(&input.translations, &enabled)
         .map_err(|err| ServerFnError::new(err.to_string()))?;
-    let current_name = cleaned
-        .iter()
-        .find(|(loc, _, _)| loc == &default_locale)
-        .map(|(_, n, _)| n.clone())
-        .ok_or_else(|| ServerFnError::new("Missing default-locale name".to_string()))?;
-    let product_id = generate_unique_product_id(pool, &current_name)
+    let source_name = id_source_name(&cleaned, &default_locale)
+        .ok_or_else(|| ServerFnError::new("Missing name".to_string()))?;
+    let product_id = generate_unique_product_id(pool, source_name)
         .await
         .map_err(|err| ServerFnError::new(err.to_string()))?;
     let mut tx = pool
@@ -1282,5 +1280,51 @@ mod tests {
         assert!(!is_valid_bcp47("e"));
         assert!(!is_valid_bcp47("en_US"));
         assert!(!is_valid_bcp47("en-"));
+    }
+
+    fn entry(locale: &str, name: &str) -> TranslationEntry {
+        TranslationEntry {
+            locale: locale.to_string(),
+            name: name.to_string(),
+            description: None,
+        }
+    }
+
+    fn enabled_locales() -> std::collections::HashSet<String> {
+        ["en", "fr"].map(String::from).into()
+    }
+
+    #[test]
+    fn translations_accept_only_a_non_default_locale() {
+        let cleaned = process_translations(&[entry("fr", " Sardine ")], &enabled_locales());
+        assert_eq!(
+            cleaned,
+            Ok(vec![("fr".to_string(), "Sardine".to_string(), None)])
+        );
+    }
+
+    #[test]
+    fn translations_require_a_non_empty_name() {
+        assert!(process_translations(&[], &enabled_locales()).is_err());
+        assert!(process_translations(&[entry("fr", "  ")], &enabled_locales()).is_err());
+    }
+
+    #[test]
+    fn translations_reject_disabled_and_duplicate_locales() {
+        assert!(process_translations(&[entry("de", "Sardine")], &enabled_locales()).is_err());
+        let duplicated = [entry("fr", "Sardine"), entry("fr", "Thon")];
+        assert!(process_translations(&duplicated, &enabled_locales()).is_err());
+    }
+
+    #[test]
+    fn id_source_name_prefers_default_locale_then_first() {
+        let french = ("fr".to_string(), "Chaise".to_string(), None);
+        let english = ("en".to_string(), "Chair".to_string(), None);
+        assert_eq!(
+            id_source_name(&[french.clone(), english], "en"),
+            Some("Chair")
+        );
+        assert_eq!(id_source_name(&[french], "en"), Some("Chaise"));
+        assert_eq!(id_source_name(&[], "en"), None);
     }
 }

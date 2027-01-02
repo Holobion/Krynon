@@ -3,7 +3,7 @@ name: krynon
 description: Krynon – a Dioxus fullstack comparison platform
 type: application
 version: 0.1.0
-appVersion: 0.2.1
+appVersion: 0.2.2
 keywords:
   - rust
   - dioxus

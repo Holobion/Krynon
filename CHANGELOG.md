@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/Holobion/Krynon/compare/v0.2.2...v0.2.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **ui:** use the krynon logo as favicon ([#12](https://github.com/Holobion/Krynon/issues/12)) ([69068c7](https://github.com/Holobion/Krynon/commit/69068c7a1f84942813ee578902507f6feba4cebc))
+
 ## [0.2.2](https://github.com/Holobion/Krynon/compare/v0.2.1...v0.2.2) (2027-01-02)
 
 

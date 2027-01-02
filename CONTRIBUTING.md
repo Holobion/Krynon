@@ -104,6 +104,22 @@ The CI and the release configuration are described in [`docs/ci.md`](docs/ci.md)
 
 `appVersion` follows the application automatically. The chart `version` in `helm/Chart.yaml` does not: raise it by hand when you change the chart templates or default values, and describe the change in the commit (`fix(helm): ...`). See [`helm/README.md`](helm/README.md).
 
+## End-to-end tests
+
+The tests in `tests/` need a PostgreSQL server, so `cargo test` skips them. Each test creates its own database and deletes it when it succeeds. Start a temporary server, then run them:
+
+```bash
+docker run --rm -d --name krynon-test -e POSTGRES_USER=krynon -e POSTGRES_PASSWORD=krynon_test -p 5434:5432 postgres:16-alpine
+```
+
+```bash
+POSTGRES_HOST=localhost POSTGRES_PORT=5434 POSTGRES_USER=krynon POSTGRES_PASSWORD=krynon_test cargo test --no-default-features --features server --test creation -- --ignored
+```
+
+```bash
+docker stop krynon-test
+```
+
 ## Pull request checklist
 
 - The title follows the commit convention (the `PR title` check verifies it).

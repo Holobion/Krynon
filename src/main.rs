@@ -45,7 +45,8 @@ enum Route {
 }
 
 // We import assets in dioxus with the `asset!` macro.
-const FAVICON: Asset = asset!("/assets/favicon.ico");
+const FAVICON_ICO: Asset = asset!("/assets/favicon.ico");
+const FAVICON_SVG: Asset = asset!("/assets/favicon.svg");
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 fn main() {
@@ -177,7 +178,8 @@ fn App() -> Element {
 
     rsx! {
         // Inject favicon and Tailwind CSS stylesheet into the head
-        document::Link { rel: "icon", href: FAVICON }
+        document::Link { rel: "icon", href: FAVICON_ICO, sizes: "48x48" }
+        document::Link { rel: "icon", href: FAVICON_SVG, r#type: "image/svg+xml" }
         document::Link { rel: "stylesheet", href: TAILWIND_CSS }
 
         // Render the router using Route enum
